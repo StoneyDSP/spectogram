@@ -59,6 +59,8 @@ class Spectrogram {
     this.lowAtBottom = p.lowAtBottom;
     this.fade = this.clamp01(p.fade);
 
+    this.paletteStyle = "hsl";
+
     this.minDb = p.minDecibels;
     this.maxDb = p.maxDecibels;
 
@@ -217,9 +219,10 @@ class Spectrogram {
       let v = (db - this.minDb) / Math.max(1e-6, this.maxDb - this.minDb);
       if (v < 0) v = 0;
       else if (v > 1) v = 1;
-      const c = (v * 255) | 0;
 
-      this.g.fillStyle = `rgb(${c},${c},${c})`;
+      const c = (v * 255) | 0;
+      // this.g.fillStyle = this.paletteRGB[c]!;
+      this.g.fillStyle = this.palettes[this.paletteStyle][c]!;
       this.g.fillRect(x0, specY + y, this.scrollPx, 1);
     }
 
@@ -251,6 +254,39 @@ class Spectrogram {
     return x < 0 ? 0 : x > 1 ? 1 : x;
   }
 
+  static makePaletteHSL(): string[] {
+    const p = new Array<string>(256);
+    for (let i = 0; i < 256; i++) {
+      const v = i / 255;
+
+      // "turbo-ish" style without being fancy:
+      // hue: 260 (purple/blue) -> 0 (red)
+      const hue = 260 * (1 - v);
+      const sat = 100;
+      const light = 10 + v * 50;
+
+      p[i] = `hsl(${hue}, ${sat}%, ${light}%)`;
+    }
+    return p;
+  }
+
+  static makePaletteRGB(): string[] {
+    const p = new Array<string>(256);
+    for (let i = 0; i < 256; i++) {
+      const t = i / 255; // 0..1
+
+      // piecewise gradient: black -> blue -> cyan -> green -> yellow -> red -> white
+      const a = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
+
+      const r = a((t - 0.55) / 0.25) * 255 + a((t - 0.9) / 0.1) * 255;
+      const g = a((t - 0.25) / 0.35) * 255 + a((t - 0.85) / 0.15) * 255;
+      const b = a((0.35 - t) / 0.35) * 255 + a((t - 0.15) / 0.2) * 180;
+
+      p[i] = `rgb(${r | 0},${g | 0},${b | 0})`;
+    }
+    return p;
+  }
+
   // ---------- state ----------
 
   protected readonly parent: AudioNode;
@@ -270,6 +306,13 @@ class Spectrogram {
 
   protected minDb: number;
   protected maxDb: number;
+
+  protected palettes: Record<"hsl" | "rgb", string[]> = {
+    hsl: Spectrogram.makePaletteHSL(),
+    rgb: Spectrogram.makePaletteRGB(),
+  };
+
+  protected paletteStyle: "hsl" | "rgb" = "hsl";
 
   // bound handlers
   private readonly onResize = () => this.resize();
