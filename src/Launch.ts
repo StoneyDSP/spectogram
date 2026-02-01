@@ -49,24 +49,24 @@ export function Launch(
     bass: null,
     start() {
       this.drums?.start(); // plays into master (so your scope/spectrum can tap it)
-      // this.guitar?.start();
-      // this.bass?.start();
-      // this.keys?.start();
-      // this.horns?.start();
+      this.guitar?.start();
+      this.bass?.start();
+      this.keys?.start();
+      this.horns?.start();
     },
     stop() {
       this.drums?.stop();
-      // this.guitar?.stop();
-      // this.bass?.stop();
-      // this.keys?.stop();
-      // this.horns?.stop();
+      this.guitar?.stop();
+      this.bass?.stop();
+      this.keys?.stop();
+      this.horns?.stop();
     },
     destroy() {
       this.drums?.destroy();
-      // this.guitar?.destroy();
-      // this.bass?.destroy();
-      // this.keys?.destroy();
-      // this.horns?.destroy();
+      this.guitar?.destroy();
+      this.bass?.destroy();
+      this.keys?.destroy();
+      this.horns?.destroy();
     },
   };
 
