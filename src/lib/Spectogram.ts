@@ -122,6 +122,11 @@ class Spectrogram {
     return this;
   }
 
+  public setPaletteStyle(v: typeof this.paletteStyle): Spectrogram {
+    this.paletteStyle = v;
+    return this;
+  }
+
   public resize(): void {
     const dpr = Math.max(1, window.devicePixelRatio || 1);
     const w = Math.floor(window.innerWidth * dpr);
@@ -144,12 +149,12 @@ class Spectrogram {
     try {
       this.parent.disconnect(this.analyser);
     } catch {
-      // ignore
+      // ignore: no logging on audio thread!
     }
     try {
       this.analyser.disconnect();
     } catch {
-      // ignore
+      // ignore: no logging on audio thread!
     }
   }
 
@@ -245,9 +250,27 @@ class Spectrogram {
 
   // Optional quick keys
   protected key(e: KeyboardEvent): void {
-    if (e.key.toLowerCase() === "f") this.freeze = !this.freeze;
-    if (e.key === "[") this.setScrollPx(this.scrollPx - 1);
-    if (e.key === "]") this.setScrollPx(this.scrollPx + 1);
+    switch (e.key.toLowerCase()) {
+      case "f": {
+        this.setFreeze((this.freeze = !this.freeze));
+        break;
+      }
+      case "p": {
+        this.setPaletteStyle(this.paletteStyle === "hsl" ? "rgb" : "hsl");
+        break;
+      }
+      case "[": {
+        this.setScrollPx(this.scrollPx - 1);
+        break;
+      }
+      case "]": {
+        this.setScrollPx(this.scrollPx + 1);
+        break;
+      }
+      default: {
+        break;
+      }
+    }
   }
 
   protected clamp01(x: number): number {
